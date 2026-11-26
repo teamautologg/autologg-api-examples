@@ -8,7 +8,7 @@ Mit einem **Virtuellen HTTP-Eingang** liest der Miniserver Werte aus dem Fahrzeu
 
 1. Schlüssel in AutoLogg erzeugen (App/Web → Einstellungen → API-Zugang), Berechtigung `vehicles:read`.
 2. In Loxone Config einen **Virtuellen Eingang** anlegen, Eigenschaft **Adresse (URL)**:
-   `https://key:<SCHLÜSSEL>@api.autologg.com/public/v1/vehicles/<ID>/status`
+   `https://key:<SCHLÜSSEL>@api.autologg.com/v2/public/v1/vehicles/<ID>/status`
    (`<ID>` = Fahrzeug-ID, `<SCHLÜSSEL>` = `al_live_…`). Den Schlüssel nicht in Dateien ablegen, die weitergegeben werden.
 3. **Abfragezyklus** auf mindestens 300 Sekunden setzen (Limit: 2 Aufrufe/s, 10.000/Tag).
 4. Darunter zwei **Virtuelle HTTP-Eingang-Befehle** anlegen, **Befehlserkennung**:
@@ -25,7 +25,7 @@ A **Virtual HTTP Input** lets the Miniserver read values from the vehicle status
 
 1. Create a key in AutoLogg (app/web → Settings → API access) with `vehicles:read`.
 2. In Loxone Config add a **Virtual Input** and set the **address (URL)**:
-   `https://key:<KEY>@api.autologg.com/public/v1/vehicles/<ID>/status`
+   `https://key:<KEY>@api.autologg.com/v2/public/v1/vehicles/<ID>/status`
    (`<ID>` = vehicle id, `<KEY>` = `al_live_…`). Do not store the key in files you share.
 3. Set the **polling cycle** to at least 300 seconds (limit: 2 calls/s, 10,000/day).
 4. Below it add two **Virtual HTTP Input commands** with these **command recognition** strings:

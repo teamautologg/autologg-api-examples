@@ -1,4 +1,4 @@
-"""Small typed client for the AutoLogg customer API (public/v1)."""
+"""Small typed client for the AutoLogg customer API (v2/public/v1)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from typing import Any, Callable, Dict, Iterator, Optional
 
 import requests
 
-DEFAULT_BASE_URL = "https://api.autologg.com/public/v1"
+DEFAULT_BASE_URL = "https://api.autologg.com/v2/public/v1"
 ENV_API_KEY = "AUTOLOGG_API_KEY"
 
 JsonDict = Dict[str, Any]
@@ -102,7 +102,8 @@ class AutoLoggClient:
     def me(self) -> JsonDict:
         return self.request("GET", "/me")
 
-    def vehicles(self) -> Any:
+    def vehicles(self) -> JsonDict:
+        """``{"data": [...]}``"""
         return self.request("GET", "/vehicles")
 
     def vehicle_status(self, vehicle_id: int) -> JsonDict:
@@ -130,25 +131,35 @@ class AutoLoggClient:
         return self.request("GET", f"/trips/{trip_id}")
 
     def update_trip(self, trip_id: str, **fields: Any) -> JsonDict:
-        """Fields: type, partner, purpose, comment. A business trip needs partner and purpose."""
+        """Fields: type (business, private, commute), partner, purpose, comment.
+
+        A business trip needs partner and purpose. Mixed trips and gaps cannot be
+        assigned via the API (422).
+        """
         return self.request("PATCH", f"/trips/{trip_id}", json=fields)
 
-    def partners(self) -> Any:
+    def partners(self) -> JsonDict:
+        """``{"data": [{"name", "trips"}]}``"""
         return self.request("GET", "/partners")
 
-    def reservations(self, **filters: Any) -> Any:
+    def reservations(self, **filters: Any) -> JsonDict:
+        """``{"data": [...]}``; filters vehicle_id, from, to (ISO 8601)."""
         return self.request("GET", "/reservations", params=_rename_filters(filters))
 
     def create_reservation(self, **fields: Any) -> JsonDict:
+        """Fields: vehicle_id, start_time, end_time, type, partner, purpose, notes."""
         return self.request("POST", "/reservations", json=fields)
 
     def update_reservation(self, reservation_id: str, **fields: Any) -> JsonDict:
+        """Only the given fields change (same fields as create_reservation)."""
         return self.request("PATCH", f"/reservations/{reservation_id}", json=fields)
 
     def cancel_reservation(self, reservation_id: str) -> None:
         self.request("DELETE", f"/reservations/{reservation_id}")
 
     def create_export(self, format: str, from_: str, to: str, vehicle_ids: Optional[list] = None) -> JsonDict:
+        """format csv|xlsx|pdf. The period is in whole UTC days; ``to`` is exclusive,
+        e.g. ``"2026-11-01T00:00:00Z"`` to ``"2026-12-01T00:00:00Z"`` is November."""
         body: JsonDict = {"format": format, "from": from_, "to": to}
         if vehicle_ids:
             body["vehicle_ids"] = vehicle_ids

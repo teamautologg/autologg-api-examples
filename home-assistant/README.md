@@ -9,7 +9,7 @@ REST-Sensoren für Kilometerstand, offene Fahrten und aktuelle Reservierung sowi
 3. Die Blöcke aus `configuration.yaml` in die eigene Konfiguration übernehmen; `123` durch die Fahrzeug-ID ersetzen (`GET /vehicles`).
 4. Konfiguration prüfen und neu laden. Die Abfrage alle 5 Minuten (`scan_interval: 300`) bleibt weit unter den Limits.
 
-Hinweis: Die YAML-Datei wurde nicht gegen eine echte Home-Assistant-Installation getestet. Die Feldnamen der Reservierung (`start_time`, `end_time`) bitte gegen `/public/v1/docs` prüfen.
+Hinweis: Die YAML-Datei wurde nicht gegen eine echte Home-Assistant-Installation getestet. Die Feldnamen entsprechen der OpenAPI-Spezifikation (`/v2/public/v1/docs`). Der Reservierungs-Befehl bucht privat (`"type": "private"`); für eine Geschäftsfahrt `type`, `partner` und `purpose` ergänzen. Der Status liefert auch `next_reservation`.
 
 ## English
 
@@ -20,4 +20,4 @@ REST sensors for odometer, open trips and the current reservation, plus a `rest_
 3. Merge the blocks from `configuration.yaml` into your configuration and replace `123` with your vehicle id (`GET /vehicles`).
 4. Check the configuration and reload. Polling every 5 minutes (`scan_interval: 300`) stays far below the limits.
 
-Note: not tested against a real Home Assistant installation. Verify the reservation field names (`start_time`, `end_time`) against `/public/v1/docs`.
+Note: not tested against a real Home Assistant installation. Field names follow the OpenAPI specification (`/v2/public/v1/docs`). The booking command books privately (`"type": "private"`); for a business trip add `type`, `partner` and `purpose`. The status also returns `next_reservation`.

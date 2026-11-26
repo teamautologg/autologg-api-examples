@@ -50,7 +50,7 @@
     "method": "GET",
     "ret": "obj",
     "paytoqs": "ignore",
-    "url": "https://api.autologg.com/public/v1/trips?open=true&page_size=100",
+    "url": "https://api.autologg.com/v2/public/v1/trips?open=true&page_size=100",
     "tls": "",
     "persist": false,
     "proxy": "",

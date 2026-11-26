@@ -1,10 +1,10 @@
 """Create a monthly export and print the download link.
 
 Usage:  python examples/export_month.py 2026-11 [csv|xlsx|pdf]
-The download link is short-lived; download the file right away.
+The period is whole UTC days; "to" is exclusive (first day of the next month).
+The download link is valid for 15 minutes; download the file right away.
 """
 
-import calendar
 import sys
 
 from autologg_api import AutoLoggClient
@@ -16,9 +16,10 @@ def main() -> int:
         return 2
     year, month = (int(p) for p in sys.argv[1].split("-"))
     fmt = sys.argv[2] if len(sys.argv) > 2 else "csv"
-    last_day = calendar.monthrange(year, month)[1]
+    next_year, next_month = (year + 1, 1) if month == 12 else (year, month + 1)
     client = AutoLoggClient()
-    job = client.create_export(fmt, f"{year:04d}-{month:02d}-01", f"{year:04d}-{month:02d}-{last_day:02d}")
+    job = client.create_export(fmt, f"{year:04d}-{month:02d}-01T00:00:00Z",
+                              f"{next_year:04d}-{next_month:02d}-01T00:00:00Z")
     result = client.wait_for_export(job["id"])
     if result["status"] != "done":
         print("Export failed", file=sys.stderr)

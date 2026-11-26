@@ -3,7 +3,7 @@ import responses
 
 from autologg_api import AutoLoggClient, AutoLoggError, RateLimitError
 
-BASE = "https://api.autologg.com/public/v1"
+BASE = "https://api.autologg.com/v2/public/v1"
 
 
 @pytest.fixture
@@ -38,8 +38,8 @@ def test_sends_bearer_header(client):
 def test_retry_on_429_uses_retry_after(client, sleeps):
     responses.add(responses.GET, f"{BASE}/vehicles", status=429, headers={"Retry-After": "3"},
                   json={"error": {"code": "RATE_LIMITED", "message": "x", "request_id": "r1"}})
-    responses.add(responses.GET, f"{BASE}/vehicles", json=[{"id": 1}])
-    assert client.vehicles() == [{"id": 1}]
+    responses.add(responses.GET, f"{BASE}/vehicles", json={"data": [{"id": 1}]})
+    assert client.vehicles() == {"data": [{"id": 1}]}
     assert sleeps == [3.0]
 
 
@@ -56,10 +56,10 @@ def test_429_exhausted_raises(client, sleeps):
 @responses.activate
 def test_error_format_is_parsed(client):
     responses.add(responses.PATCH, f"{BASE}/trips/t1", status=422,
-                  json={"error": {"code": "PARTNER_REQUIRED", "message": "Partner fehlt", "request_id": "r9"}})
+                  json={"error": {"code": "UNPROCESSABLE", "message": "Partner fehlt", "request_id": "r9"}})
     with pytest.raises(AutoLoggError) as exc:
         client.update_trip("t1", type="business")
-    assert (exc.value.status, exc.value.code, exc.value.request_id) == (422, "PARTNER_REQUIRED", "r9")
+    assert (exc.value.status, exc.value.code, exc.value.request_id) == (422, "UNPROCESSABLE", "r9")
 
 
 @responses.activate
@@ -102,9 +102,9 @@ def test_iter_trips_follows_pages(client):
 @responses.activate
 def test_from_underscore_becomes_from(client):
     responses.add(responses.GET, f"{BASE}/trips", json={"data": [], "page": 1, "page_size": 100, "total": 0})
-    list(client.iter_trips(from_="2026-11-01", to="2026-11-30"))
+    list(client.iter_trips(from_="2026-11-01T00:00:00Z", to="2026-12-01T00:00:00Z"))
     url = responses.calls[0].request.url
-    assert "from=2026-11-01" in url and "to=2026-11-30" in url
+    assert "from=2026-11-01T00%3A00%3A00Z" in url and "to=2026-12-01T00%3A00%3A00Z" in url
 
 
 @responses.activate

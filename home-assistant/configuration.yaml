@@ -4,7 +4,7 @@
 # Keep scan_interval generous: the key is limited to 2 calls/s and 10,000 calls/day.
 
 rest:
-  - resource: https://api.autologg.com/public/v1/vehicles/123/status
+  - resource: https://api.autologg.com/v2/public/v1/vehicles/123/status
     scan_interval: 300
     headers:
       Authorization: !secret autologg_bearer
@@ -18,7 +18,9 @@ rest:
         value_template: "{{ value_json.open_trips }}"
         unit_of_measurement: "trips"
       - name: "AutoLogg current reservation"
-        # current_reservation is null when nobody has reserved the vehicle right now.
+        # current_reservation is null when nobody has reserved the vehicle right now; otherwise it has
+        # id, vehicle_id, plate, start_time, end_time, type, partner, purpose, notes, booked_by_me,
+        # driver_name (next_reservation has the same fields).
         value_template: >-
           {% if value_json.current_reservation %}
             reserved
@@ -27,15 +29,21 @@ rest:
           {% endif %}
         json_attributes_path: "$.current_reservation"
         json_attributes:
+          - id
           - start_time
           - end_time
+          - driver_name
+          - partner
+          - purpose
+          - notes
+          - booked_by_me
 
 # Book the vehicle from an automation or script:
 #   service: rest_command.autologg_reserve
 #   data: { start: "2026-12-01T08:00:00Z", end: "2026-12-01T17:00:00Z" }
 rest_command:
   autologg_reserve:
-    url: https://api.autologg.com/public/v1/reservations
+    url: https://api.autologg.com/v2/public/v1/reservations
     method: post
     headers:
       Authorization: !secret autologg_bearer
@@ -43,5 +51,5 @@ rest_command:
       # A fixed key per call would block repeated bookings; a time-based one is unique per second.
       Idempotency-Key: "ha-{{ now().timestamp() | int }}"
     payload: >-
-      {"vehicle_id": 123, "start_time": "{{ start }}", "end_time": "{{ end }}"}
+      {"vehicle_id": 123, "start_time": "{{ start }}", "end_time": "{{ end }}", "type": "private"}
     content_type: "application/json"

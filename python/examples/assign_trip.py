@@ -17,7 +17,8 @@ from autologg_api import AutoLoggClient, AutoLoggError
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("trip_id")
-    parser.add_argument("type", help="trip type as used in the app, e.g. business or private")
+    parser.add_argument("type", choices=["business", "private", "commute"],
+                        help="mixed trips and gaps cannot be assigned via the API")
     parser.add_argument("--partner")
     parser.add_argument("--purpose")
     parser.add_argument("--comment")
