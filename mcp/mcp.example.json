@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "autologg": {
+      "type": "http",
+      "url": "https://api.autologg.com/public/mcp",
+      "headers": {
+        "Authorization": "Bearer al_live_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+      }
+    }
+  }
+}

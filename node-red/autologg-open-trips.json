@@ -1,0 +1,97 @@
+[
+  {
+    "id": "al_tab",
+    "type": "tab",
+    "label": "AutoLogg open trips",
+    "disabled": false,
+    "info": "Set the environment variable AUTOLOGG_API_KEY for the Node-RED process. The key is never stored in the flow."
+  },
+  {
+    "id": "al_inject",
+    "type": "inject",
+    "z": "al_tab",
+    "name": "every 15 min",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "900",
+    "once": false,
+    "payloadType": "date",
+    "x": 130,
+    "y": 100,
+    "wires": [
+      [
+        "al_auth"
+      ]
+    ]
+  },
+  {
+    "id": "al_auth",
+    "type": "function",
+    "z": "al_tab",
+    "name": "set Bearer header",
+    "func": "const key = env.get('AUTOLOGG_API_KEY');\nif (!key) {\n    node.error('AUTOLOGG_API_KEY is not set');\n    return null;\n}\nmsg.headers = { 'Authorization': 'Bearer ' + key };\nreturn msg;",
+    "outputs": 1,
+    "x": 320,
+    "y": 100,
+    "wires": [
+      [
+        "al_request"
+      ]
+    ]
+  },
+  {
+    "id": "al_request",
+    "type": "http request",
+    "z": "al_tab",
+    "name": "GET open trips",
+    "method": "GET",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "https://api.autologg.com/public/v1/trips?open=true&page_size=100",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "headers": [],
+    "x": 520,
+    "y": 100,
+    "wires": [
+      [
+        "al_format"
+      ]
+    ]
+  },
+  {
+    "id": "al_format",
+    "type": "function",
+    "z": "al_tab",
+    "name": "format open trips",
+    "func": "if (msg.statusCode !== 200) {\n    node.error('AutoLogg API error ' + msg.statusCode + ': ' + JSON.stringify(msg.payload), msg);\n    return null;\n}\nconst trips = msg.payload.data || [];\nmsg.payload = {\n    open_trips: msg.payload.total,\n    trips: trips.map(t => ({\n        id: t.id,\n        start_time: t.start_time,\n        from: t.start_address,\n        to: t.end_address,\n        distance_km: t.distance_km\n    }))\n};\nreturn msg;",
+    "outputs": 1,
+    "x": 720,
+    "y": 100,
+    "wires": [
+      [
+        "al_debug"
+      ]
+    ]
+  },
+  {
+    "id": "al_debug",
+    "type": "debug",
+    "z": "al_tab",
+    "name": "open trips",
+    "active": true,
+    "tosidebar": true,
+    "complete": "payload",
+    "targetType": "msg",
+    "x": 910,
+    "y": 100,
+    "wires": []
+  }
+]

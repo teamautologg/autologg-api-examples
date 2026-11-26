@@ -1,0 +1,366 @@
+{
+  "info": {
+    "name": "AutoLogg customer API",
+    "description": "Set the collection variable apiKey to your key (al_live_...). Do not share the exported collection with the key filled in.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{apiKey}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://api.autologg.com/public/v1"
+    },
+    {
+      "key": "apiKey",
+      "value": "al_live_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+    },
+    {
+      "key": "vehicleId",
+      "value": "123"
+    },
+    {
+      "key": "tripId",
+      "value": ""
+    },
+    {
+      "key": "reservationId",
+      "value": ""
+    },
+    {
+      "key": "exportId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Me",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "me"
+          ]
+        }
+      }
+    },
+    {
+      "name": "List vehicles",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/vehicles",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "vehicles"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Vehicle status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/vehicles/{{vehicleId}}/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "vehicles",
+            "{{vehicleId}}",
+            "status"
+          ]
+        }
+      }
+    },
+    {
+      "name": "List trips",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/trips?vehicle_id={{vehicleId}}&from=2026-11-01&to=2026-11-30&type=&open=true&page=1&page_size=100",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "trips"
+          ],
+          "query": [
+            {
+              "key": "vehicle_id",
+              "value": "{{vehicleId}}",
+              "disabled": true
+            },
+            {
+              "key": "from",
+              "value": "2026-11-01",
+              "disabled": true
+            },
+            {
+              "key": "to",
+              "value": "2026-11-30",
+              "disabled": true
+            },
+            {
+              "key": "type",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "open",
+              "value": "true",
+              "disabled": true
+            },
+            {
+              "key": "page",
+              "value": "1",
+              "disabled": true
+            },
+            {
+              "key": "page_size",
+              "value": "100",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get trip",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/trips/{{tripId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "trips",
+            "{{tripId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Update trip",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/trips/{{tripId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "trips",
+            "{{tripId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"type\": \"business\",\n  \"partner\": \"ACME GmbH\",\n  \"purpose\": \"Customer meeting\",\n  \"comment\": \"\"\n}"
+        }
+      }
+    },
+    {
+      "name": "List partners",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/partners",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "partners"
+          ]
+        }
+      }
+    },
+    {
+      "name": "List reservations",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/reservations?vehicle_id={{vehicleId}}&from=2026-12-01&to=2026-12-31",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservations"
+          ],
+          "query": [
+            {
+              "key": "vehicle_id",
+              "value": "{{vehicleId}}",
+              "disabled": true
+            },
+            {
+              "key": "from",
+              "value": "2026-12-01",
+              "disabled": true
+            },
+            {
+              "key": "to",
+              "value": "2026-12-31",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Create reservation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/reservations",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservations"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vehicle_id\": {{vehicleId}},\n  \"start_time\": \"2026-12-01T08:00:00Z\",\n  \"end_time\": \"2026-12-01T17:00:00Z\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Update reservation",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/reservations/{{reservationId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservations",
+            "{{reservationId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"end_time\": \"2026-12-01T18:00:00Z\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Cancel reservation",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/reservations/{{reservationId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservations",
+            "{{reservationId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Create export",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/exports",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "exports"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"format\": \"csv\",\n  \"from\": \"2026-11-01\",\n  \"to\": \"2026-11-30\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Get export",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/exports/{{exportId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "exports",
+            "{{exportId}}"
+          ]
+        }
+      }
+    }
+  ]
+}
