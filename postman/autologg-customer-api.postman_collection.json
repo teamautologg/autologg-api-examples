@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AutoLogg customer API",
-    "description": "Set the collection variable apiKey to your key (al_live_...). Do not share the exported collection with the key filled in.",
+    "description": "Trips and exports. Set the collection variable apiKey to your key (al_live_...). Do not share the exported collection with the key filled in.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -32,10 +32,6 @@
       "value": ""
     },
     {
-      "key": "reservationId",
-      "value": ""
-    },
-    {
       "key": "exportId",
       "value": ""
     }
@@ -53,40 +49,6 @@
           ],
           "path": [
             "me"
-          ]
-        }
-      }
-    },
-    {
-      "name": "List vehicles",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/vehicles",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "vehicles"
-          ]
-        }
-      }
-    },
-    {
-      "name": "Vehicle status",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/vehicles/{{vehicleId}}/status",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "vehicles",
-            "{{vehicleId}}",
-            "status"
           ]
         }
       }
@@ -162,161 +124,6 @@
       }
     },
     {
-      "name": "Update trip",
-      "request": {
-        "method": "PATCH",
-        "header": [
-          {
-            "key": "Idempotency-Key",
-            "value": "{{$guid}}"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/trips/{{tripId}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "trips",
-            "{{tripId}}"
-          ]
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"type\": \"business\",\n  \"partner\": \"ACME GmbH\",\n  \"purpose\": \"Customer meeting\"\n}"
-        }
-      }
-    },
-    {
-      "name": "List partners",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/partners",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "partners"
-          ]
-        }
-      }
-    },
-    {
-      "name": "List reservations",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/reservations?vehicle_id={{vehicleId}}&from=2026-12-01T00:00:00Z&to=2026-12-31T00:00:00Z",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "reservations"
-          ],
-          "query": [
-            {
-              "key": "vehicle_id",
-              "value": "{{vehicleId}}",
-              "disabled": true
-            },
-            {
-              "key": "from",
-              "value": "2026-12-01T00:00:00Z",
-              "disabled": true
-            },
-            {
-              "key": "to",
-              "value": "2026-12-31T00:00:00Z",
-              "disabled": true
-            }
-          ]
-        }
-      }
-    },
-    {
-      "name": "Create reservation",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Idempotency-Key",
-            "value": "{{$guid}}"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/reservations",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "reservations"
-          ]
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"vehicle_id\": {{vehicleId}},\n  \"start_time\": \"2026-12-01T08:00:00Z\",\n  \"end_time\": \"2026-12-01T17:00:00Z\",\n  \"type\": \"business\",\n  \"partner\": \"ACME GmbH\",\n  \"purpose\": \"Customer meeting\"\n}"
-        }
-      }
-    },
-    {
-      "name": "Update reservation",
-      "request": {
-        "method": "PATCH",
-        "header": [
-          {
-            "key": "Idempotency-Key",
-            "value": "{{$guid}}"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/reservations/{{reservationId}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "reservations",
-            "{{reservationId}}"
-          ]
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"end_time\": \"2026-12-01T18:00:00Z\"\n}"
-        }
-      }
-    },
-    {
-      "name": "Cancel reservation",
-      "request": {
-        "method": "DELETE",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/reservations/{{reservationId}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "reservations",
-            "{{reservationId}}"
-          ]
-        }
-      }
-    },
-    {
       "name": "Create export",
       "request": {
         "method": "POST",
@@ -358,6 +165,42 @@
           "path": [
             "exports",
             "{{exportId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Download logbook of one vehicle",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "One vehicle, whole UTC days (to exclusive), at most 93 days. CSV up to 4 MB is returned directly, otherwise 303 to a 15-minute download link (Postman follows it; the key is not sent on). Use Send and Download to save the file.",
+        "url": {
+          "raw": "{{baseUrl}}/exports/download?vehicle_id={{vehicleId}}&format=csv&from=2026-11-01T00:00:00Z&to=2026-12-01T00:00:00Z",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "exports",
+            "download"
+          ],
+          "query": [
+            {
+              "key": "vehicle_id",
+              "value": "{{vehicleId}}"
+            },
+            {
+              "key": "format",
+              "value": "csv"
+            },
+            {
+              "key": "from",
+              "value": "2026-11-01T00:00:00Z"
+            },
+            {
+              "key": "to",
+              "value": "2026-12-01T00:00:00Z"
+            }
           ]
         }
       }

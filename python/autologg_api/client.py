@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 import time
 import uuid
-from typing import Any, Callable, Dict, Iterator, Optional
+from typing import Any, Callable, Dict, Iterator, Optional, Union
 
 import requests
 
@@ -39,8 +39,9 @@ class AutoLoggClient:
 
     * Reads the key from the ``AUTOLOGG_API_KEY`` environment variable by default.
     * Retries HTTP 429 and honours the ``Retry-After`` header.
-    * Adds an ``Idempotency-Key`` header to every POST and PATCH. The same key is
-      reused for the retries of one call, so a retry never creates a duplicate.
+    * Adds an ``Idempotency-Key`` header to every POST. The same key is reused for
+      the retries of one call, so a retry never creates a duplicate.
+    * The API is read-only apart from creating exports: trips and exports only.
     """
 
     def __init__(
@@ -64,16 +65,19 @@ class AutoLoggClient:
 
     # ------------------------------------------------------------------ core
 
-    def request(
+    def _send(
         self,
         method: str,
         path: str,
         params: Optional[JsonDict] = None,
         json: Optional[JsonDict] = None,
         idempotency_key: Optional[str] = None,
-    ) -> Any:
+        allow_redirects: bool = True,
+        stream: bool = False,
+    ) -> requests.Response:
+        """Send one call, retry HTTP 429 and return the (successful or redirect) response."""
         headers: Dict[str, str] = {}
-        if method.upper() in ("POST", "PATCH"):
+        if method.upper() == "POST":
             headers["Idempotency-Key"] = idempotency_key or str(uuid.uuid4())
         url = f"{self._base_url}{path}"
         if params:
@@ -82,7 +86,8 @@ class AutoLoggClient:
         attempt = 0
         while True:
             response = self._session.request(
-                method, url, params=params, json=json, headers=headers, timeout=self._timeout
+                method, url, params=params, json=json, headers=headers, timeout=self._timeout,
+                allow_redirects=allow_redirects, stream=stream,
             )
             if response.status_code == 429:
                 retry_after = _retry_after(response)
@@ -93,21 +98,25 @@ class AutoLoggClient:
                 continue
             if response.status_code >= 400:
                 raise _error_from(response)
-            if response.status_code == 204 or not response.content:
-                return None
-            return response.json()
+            return response
+
+    def request(
+        self,
+        method: str,
+        path: str,
+        params: Optional[JsonDict] = None,
+        json: Optional[JsonDict] = None,
+        idempotency_key: Optional[str] = None,
+    ) -> Any:
+        response = self._send(method, path, params=params, json=json, idempotency_key=idempotency_key)
+        if response.status_code == 204 or not response.content:
+            return None
+        return response.json()
 
     # ------------------------------------------------------------- endpoints
 
     def me(self) -> JsonDict:
         return self.request("GET", "/me")
-
-    def vehicles(self) -> JsonDict:
-        """``{"data": [...]}``"""
-        return self.request("GET", "/vehicles")
-
-    def vehicle_status(self, vehicle_id: int) -> JsonDict:
-        return self.request("GET", f"/vehicles/{vehicle_id}/status")
 
     def trips(self, **filters: Any) -> JsonDict:
         """One page: filters vehicle_id, from, to, type, open, page, page_size."""
@@ -130,33 +139,6 @@ class AutoLoggClient:
     def trip(self, trip_id: str) -> JsonDict:
         return self.request("GET", f"/trips/{trip_id}")
 
-    def update_trip(self, trip_id: str, **fields: Any) -> JsonDict:
-        """Fields: type (business, private, commute), partner, purpose, comment.
-
-        A business trip needs partner and purpose. Mixed trips and gaps cannot be
-        assigned via the API (422).
-        """
-        return self.request("PATCH", f"/trips/{trip_id}", json=fields)
-
-    def partners(self) -> JsonDict:
-        """``{"data": [{"name", "trips"}]}``"""
-        return self.request("GET", "/partners")
-
-    def reservations(self, **filters: Any) -> JsonDict:
-        """``{"data": [...]}``; filters vehicle_id, from, to (ISO 8601)."""
-        return self.request("GET", "/reservations", params=_rename_filters(filters))
-
-    def create_reservation(self, **fields: Any) -> JsonDict:
-        """Fields: vehicle_id, start_time, end_time, type, partner, purpose, notes."""
-        return self.request("POST", "/reservations", json=fields)
-
-    def update_reservation(self, reservation_id: str, **fields: Any) -> JsonDict:
-        """Only the given fields change (same fields as create_reservation)."""
-        return self.request("PATCH", f"/reservations/{reservation_id}", json=fields)
-
-    def cancel_reservation(self, reservation_id: str) -> None:
-        self.request("DELETE", f"/reservations/{reservation_id}")
-
     def create_export(self, format: str, from_: str, to: str, vehicle_ids: Optional[list] = None) -> JsonDict:
         """format csv|xlsx|pdf. The period is in whole UTC days; ``to`` is exclusive,
         e.g. ``"2026-11-01T00:00:00Z"`` to ``"2026-12-01T00:00:00Z"`` is November."""
@@ -167,6 +149,42 @@ class AutoLoggClient:
 
     def export(self, export_id: str) -> JsonDict:
         return self.request("GET", f"/exports/{export_id}")
+
+    def download_export(
+        self,
+        vehicle_id: int,
+        from_: str,
+        to: str,
+        path: Union[str, "os.PathLike[str]"],
+        format: str = "csv",
+    ) -> str:
+        """Download the logbook of exactly one vehicle straight into a file.
+
+        Period: whole UTC days, ``to`` exclusive, at most 93 days (else 422, use
+        :meth:`create_export`). A CSV up to 4 MB is answered directly; otherwise the API
+        answers ``303 See Other`` with a download link that is valid for 15 minutes. The
+        link is fetched WITHOUT the ``Authorization`` header, so the key never reaches
+        the storage host. Returns the file name that was written.
+        """
+        params = {"vehicle_id": vehicle_id, "format": format, "from": from_, "to": to}
+        response = self._send("GET", "/exports/download", params=params, allow_redirects=False, stream=True)
+        if response.status_code in (301, 302, 303, 307, 308):
+            location = response.headers.get("Location")
+            if not location:
+                raise AutoLoggError(response.status_code, "HTTP_ERROR", "Redirect without Location header",
+                                    response.headers.get("X-Request-Id"))
+            response.close()
+            # Plain request on purpose: no session, therefore no Authorization header.
+            response = requests.get(location, stream=True, timeout=self._timeout)
+            if response.status_code >= 400:
+                raise _error_from(response)
+        try:
+            with open(path, "wb") as handle:
+                for chunk in response.iter_content(chunk_size=65536):
+                    handle.write(chunk)
+        finally:
+            response.close()
+        return os.fspath(path)
 
     def wait_for_export(self, export_id: str, poll_seconds: float = 2.0, timeout: float = 300.0) -> JsonDict:
         """Poll until the export is done or failed."""

@@ -1,55 +1,20 @@
-# AutoLogg customer API for Home Assistant.
+# AutoLogg customer API for Home Assistant: sensor "open trips" and a monthly logbook (CSV).
 # Merge these blocks into your configuration.yaml. Put the key into secrets.yaml (see secrets.yaml.example).
-# Replace 123 with your vehicle id (GET /vehicles, see ../curl/examples.sh).
 # Keep scan_interval generous: the key is limited to 2 calls/s and 10,000 calls/day.
 
 rest:
-  - resource: https://api.autologg.com/v2/public/v1/vehicles/123/status
+  # page_size=1 is enough: "total" is the number of all open trips.
+  - resource: https://api.autologg.com/v2/public/v1/trips?open=true&page_size=1
     scan_interval: 300
     headers:
       Authorization: !secret autologg_bearer
     sensor:
-      - name: "AutoLogg odometer"
-        value_template: "{{ value_json.odometer_km }}"
-        unit_of_measurement: "km"
-        device_class: distance
-        state_class: total_increasing
       - name: "AutoLogg open trips"
-        value_template: "{{ value_json.open_trips }}"
+        value_template: "{{ value_json.total }}"
         unit_of_measurement: "trips"
-      - name: "AutoLogg current reservation"
-        # current_reservation is null when nobody has reserved the vehicle right now; otherwise it has
-        # id, vehicle_id, plate, start_time, end_time, type, partner, purpose, notes, booked_by_me,
-        # driver_name (next_reservation has the same fields).
-        value_template: >-
-          {% if value_json.current_reservation %}
-            reserved
-          {% else %}
-            free
-          {% endif %}
-        json_attributes_path: "$.current_reservation"
-        json_attributes:
-          - id
-          - start_time
-          - end_time
-          - driver_name
-          - partner
-          - purpose
-          - notes
-          - booked_by_me
 
-# Book the vehicle from an automation or script:
-#   service: rest_command.autologg_reserve
-#   data: { start: "2026-12-01T08:00:00Z", end: "2026-12-01T17:00:00Z" }
-rest_command:
-  autologg_reserve:
-    url: https://api.autologg.com/v2/public/v1/reservations
-    method: post
-    headers:
-      Authorization: !secret autologg_bearer
-      Content-Type: application/json
-      # A fixed key per call would block repeated bookings; a time-based one is unique per second.
-      Idempotency-Key: "ha-{{ now().timestamp() | int }}"
-    payload: >-
-      {"vehicle_id": 123, "start_time": "{{ start }}", "end_time": "{{ end }}", "type": "private"}
-    content_type: "application/json"
+# Optional: save the logbook of ONE vehicle as CSV into /config/www (call it from an automation, e.g. on the 1st of the month).
+# The whole curl line lives in secrets.yaml, so the key appears only there. Replace 123 with the vehicle id
+# and the dates with the month you want (to is exclusive; at most 93 days). Service: shell_command.autologg_logbook
+shell_command:
+  autologg_logbook: !secret autologg_logbook_curl

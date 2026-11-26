@@ -1,4 +1,4 @@
-"""List all open trips (trips that still need to be assigned).
+"""List all open trips (trips that still need to be assigned in the app).
 
 Usage:  AUTOLOGG_API_KEY=al_live_... python examples/list_open_trips.py [vehicle_id]
 """
