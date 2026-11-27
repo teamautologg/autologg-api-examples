@@ -10,7 +10,7 @@ for trip in client.iter_trips(open=True):
     print(trip["id"], trip["start_address"])
 
 # Logbook of one vehicle straight into a file / Fahrtenbuch eines Fahrzeugs direkt in eine Datei
-client.download_export(123, "2026-11-01T00:00:00Z", "2026-12-01T00:00:00Z", "fahrten.csv")
+client.download_export(123, "2026-11-01", "2026-12-01", "fahrten.csv")
 ```
 
 Features: typed, retry on HTTP 429 with `Retry-After`, paging iterator, automatic `Idempotency-Key` on POST, direct download that follows the 303 link without sending the key on.

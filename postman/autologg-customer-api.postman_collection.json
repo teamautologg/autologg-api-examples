@@ -59,7 +59,7 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{baseUrl}}/trips?vehicle_id={{vehicleId}}&from=2026-11-01T00:00:00Z&to=2026-12-01T00:00:00Z&type=&open=true&page=1&page_size=100",
+          "raw": "{{baseUrl}}/trips?vehicle_id={{vehicleId}}&from=2026-11-01&to=2026-12-01&type=&open=true&page=1&page_size=100",
           "host": [
             "{{baseUrl}}"
           ],
@@ -74,12 +74,12 @@
             },
             {
               "key": "from",
-              "value": "2026-11-01T00:00:00Z",
+              "value": "2026-11-01",
               "disabled": true
             },
             {
               "key": "to",
-              "value": "2026-12-01T00:00:00Z",
+              "value": "2026-12-01",
               "disabled": true
             },
             {
@@ -148,7 +148,7 @@
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"format\": \"csv\",\n  \"from\": \"2026-11-01T00:00:00Z\",\n  \"to\": \"2026-12-01T00:00:00Z\"\n}"
+          "raw": "{\n  \"format\": \"csv\",\n  \"from\": \"2026-11-01\",\n  \"to\": \"2026-12-01\"\n}"
         }
       }
     },
@@ -174,9 +174,9 @@
       "request": {
         "method": "GET",
         "header": [],
-        "description": "One vehicle, whole UTC days (to exclusive), at most 93 days. CSV up to 4 MB is returned directly, otherwise 303 to a 15-minute download link (Postman follows it; the key is not sent on). Use Send and Download to save the file.",
+        "description": "One vehicle, whole calendar days (Europe/Vienna) (to exclusive), at most 93 days. CSV up to 4 MB is returned directly, otherwise 303 to a 15-minute download link (Postman follows it; the key is not sent on). Use Send and Download to save the file.",
         "url": {
-          "raw": "{{baseUrl}}/exports/download?vehicle_id={{vehicleId}}&format=csv&from=2026-11-01T00:00:00Z&to=2026-12-01T00:00:00Z",
+          "raw": "{{baseUrl}}/exports/download?vehicle_id={{vehicleId}}&format=csv&from=2026-11-01&to=2026-12-01",
           "host": [
             "{{baseUrl}}"
           ],
@@ -195,11 +195,11 @@
             },
             {
               "key": "from",
-              "value": "2026-11-01T00:00:00Z"
+              "value": "2026-11-01"
             },
             {
               "key": "to",
-              "value": "2026-12-01T00:00:00Z"
+              "value": "2026-12-01"
             }
           ]
         }

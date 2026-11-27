@@ -5,7 +5,7 @@ from autologg_api import AutoLoggClient, AutoLoggError, RateLimitError
 
 BASE = "https://api.autologg.com/v2/public/v1"
 DOWNLOAD = f"{BASE}/exports/download"
-PERIOD = ("2026-11-01T00:00:00Z", "2026-12-01T00:00:00Z")
+PERIOD = ("2026-11-01", "2026-12-01")
 
 
 @pytest.fixture
@@ -101,9 +101,9 @@ def test_iter_trips_follows_pages(client):
 @responses.activate
 def test_from_underscore_becomes_from(client):
     responses.add(responses.GET, f"{BASE}/trips", json={"data": [], "page": 1, "page_size": 100, "total": 0})
-    list(client.iter_trips(from_="2026-11-01T00:00:00Z", to="2026-12-01T00:00:00Z"))
+    list(client.iter_trips(from_="2026-11-01", to="2026-12-01"))
     url = responses.calls[0].request.url
-    assert "from=2026-11-01T00%3A00%3A00Z" in url and "to=2026-12-01T00%3A00%3A00Z" in url
+    assert "from=2026-11-01" in url and "to=2026-12-01" in url
 
 
 @responses.activate
@@ -124,7 +124,7 @@ def test_download_export_direct_csv(client, tmp_path):
     assert target.read_bytes() == b"a;b\n1;2\n"
     request = responses.calls[0].request
     assert "vehicle_id=123" in request.url and "format=csv" in request.url
-    assert "from=2026-11-01T00%3A00%3A00Z" in request.url
+    assert "from=2026-11-01" in request.url
     assert request.headers["Authorization"].startswith("Bearer al_live_")
     assert "Idempotency-Key" not in request.headers
 

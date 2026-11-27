@@ -140,8 +140,8 @@ class AutoLoggClient:
         return self.request("GET", f"/trips/{trip_id}")
 
     def create_export(self, format: str, from_: str, to: str, vehicle_ids: Optional[list] = None) -> JsonDict:
-        """format csv|xlsx|pdf. The period is in whole UTC days; ``to`` is exclusive,
-        e.g. ``"2026-11-01T00:00:00Z"`` to ``"2026-12-01T00:00:00Z"`` is November."""
+        """format csv|xlsx|pdf. The period is in whole calendar days (Europe/Vienna); ``to`` is exclusive,
+        e.g. ``"2026-11-01"`` to ``"2026-12-01"`` is November."""
         body: JsonDict = {"format": format, "from": from_, "to": to}
         if vehicle_ids:
             body["vehicle_ids"] = vehicle_ids
@@ -160,7 +160,7 @@ class AutoLoggClient:
     ) -> str:
         """Download the logbook of exactly one vehicle straight into a file.
 
-        Period: whole UTC days, ``to`` exclusive, at most 93 days (else 422, use
+        Period: whole calendar days (Europe/Vienna), ``to`` exclusive, at most 93 days (else 422, use
         :meth:`create_export`). A CSV up to 4 MB is answered directly; otherwise the API
         answers ``303 See Other`` with a download link that is valid for 15 minutes. The
         link is fetched WITHOUT the ``Authorization`` header, so the key never reaches

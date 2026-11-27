@@ -17,8 +17,8 @@ curl -sS -H "$AUTH" "$BASE/trips?open=true&page=1&page_size=50"
 # Only the number of open trips
 curl -sS -H "$AUTH" "$BASE/trips?open=true&page_size=1"
 
-# Trips of a month (from/to: ISO 8601 in UTC, filter on the trip start)
-curl -sS -H "$AUTH" "$BASE/trips?from=2026-11-01T00:00:00Z&to=2026-12-01T00:00:00Z&vehicle_id=123"
+# Trips of a month (from/to: a date like 2026-11-01 or ISO 8601; whole days (Europe/Vienna), filter on the trip start)
+curl -sS -H "$AUTH" "$BASE/trips?from=2026-11-01&to=2026-12-01&vehicle_id=123"
 
 # One trip
 curl -sS -H "$AUTH" "$BASE/trips/TRIP_ID"
@@ -27,14 +27,14 @@ curl -sS -H "$AUTH" "$BASE/trips/TRIP_ID"
 # A CSV up to 4 MB arrives directly, everything else via 303 to a 15-minute download link.
 # -L follows the link; with the key as "Authorization: Bearer" curl does not send it on to the link.
 curl -sS -L -o fahrten.csv -H "$AUTH" \
-  "$BASE/exports/download?vehicle_id=123&format=csv&from=2026-11-01T00:00:00Z&to=2026-12-01T00:00:00Z"
+  "$BASE/exports/download?vehicle_id=123&format=csv&from=2026-11-01&to=2026-12-01"
 
 # Export (async, for several vehicles or longer periods): create, then poll until "status" is "done"
 # (download_url is valid for 15 minutes).
-# The period is whole UTC days and "to" is exclusive: this is November 2026.
+# The period is whole calendar days (Europe/Vienna) and "to" is exclusive: this is November 2026.
 curl -sS -X POST -H "$AUTH" -H "Content-Type: application/json" \
   -H "Idempotency-Key: $(uuidgen 2>/dev/null || date +%s)" \
-  -d '{"format":"csv","from":"2026-11-01T00:00:00Z","to":"2026-12-01T00:00:00Z"}' \
+  -d '{"format":"csv","from":"2026-11-01","to":"2026-12-01"}' \
   "$BASE/exports"
 curl -sS -H "$AUTH" "$BASE/exports/EXPORT_ID"
 
