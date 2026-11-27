@@ -180,10 +180,10 @@ def test_assign_trip_needs_a_field(client):
 @responses.activate
 def test_assign_trip_locked_raises(client):
     responses.add(responses.PATCH, f"{BASE}/trips/t1", status=409,
-                  json={"error": {"code": "trip_locked", "message": "Fahrt ist gesperrt."}})
+                  json={"error": {"code": "TRIP_LOCKED", "message": "Fahrt ist gesperrt."}})
     with pytest.raises(AutoLoggError) as raised:
         client.assign_trip("t1", comment="x")
-    assert raised.value.status == 409 and raised.value.code == "trip_locked"
+    assert raised.value.status == 409 and raised.value.code == "TRIP_LOCKED"
 
 
 @responses.activate

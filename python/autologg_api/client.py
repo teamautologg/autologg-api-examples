@@ -152,8 +152,8 @@ class AutoLoggClient:
         """Assign one trip (scope ``trips:write``) and return it as saved.
 
         type business|private|commute. Only the given fields change; a business trip needs
-        partner and purpose. Errors: 409 ``trip_locked``, 422 ``partner_purpose_required`` or
-        ``driver_not_allowed``, 404 for a trip the key does not see.
+        partner and purpose. Errors: 409 ``TRIP_LOCKED``, 422 ``PARTNER_PURPOSE_REQUIRED`` or
+        ``DRIVER_NOT_ALLOWED``, 404 for a trip the key does not see.
         """
         body: JsonDict = {
             k: v
