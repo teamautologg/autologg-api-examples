@@ -6,9 +6,9 @@ AutoLogg stellt einen MCP-Server bereit (Streamable HTTP, zustandslos), an den s
 
 - URL: `https://api.autologg.com/v2/public/mcp`
 - Header: `Authorization: Bearer <SCHLÜSSEL>`
-- Der Schlüssel braucht den Scope `mcp`; für die Werkzeuge gelten dieselben Scopes (`trips:read`, `exports:write`) und dieselben Limits wie bei der REST-API.
+- Der Schlüssel braucht den Scope `mcp`; für die Werkzeuge gelten dieselben Scopes (`trips:read`, `trips:write`, `exports:write`) und dieselben Limits wie bei der REST-API.
 
-Werkzeuge (4): `search_trips`, `get_trip`, `create_export`, `get_export`. Sie lesen Fahrten bzw. erzeugen Exporte; Fahrten und Reservierungen lassen sich darüber nicht ändern.
+Werkzeuge (6): `search_trips`, `get_trip`, `assign_trip`, `list_drivers`, `create_export`, `get_export`. `assign_trip` und `list_drivers` brauchen `trips:write`; zugeordnet werden Art, Partner, Zweck, Kommentar und Fahrer, Reservierungen lassen sich nicht ändern.
 
 Die genaue Konfigurationsdatei hängt von der Anwendung ab. Das neutrale Beispiel `mcp.example.json` zeigt die nötigen Angaben; Feldnamen bitte in der Anleitung der eigenen Anwendung nachsehen. Am besten einen eigenen Schlüssel anlegen, nur mit den Scopes, die gebraucht werden.
 
@@ -20,9 +20,9 @@ AutoLogg provides an MCP server (Streamable HTTP, stateless) that any applicatio
 
 - URL: `https://api.autologg.com/v2/public/mcp`
 - Header: `Authorization: Bearer <KEY>`
-- The key needs the `mcp` scope; the tools use the same scopes (`trips:read`, `exports:write`) and the same limits as the REST API.
+- The key needs the `mcp` scope; the tools use the same scopes (`trips:read`, `trips:write`, `exports:write`) and the same limits as the REST API.
 
-Tools (4): `search_trips`, `get_trip`, `create_export`, `get_export`. They read trips or create exports; trips and reservations cannot be changed through them.
+Tools (6): `search_trips`, `get_trip`, `assign_trip`, `list_drivers`, `create_export`, `get_export`. `assign_trip` and `list_drivers` need `trips:write`; they set type, partner, purpose, comment and driver; reservations cannot be changed.
 
 The exact configuration file depends on your application. The neutral `mcp.example.json` shows the required values; check your application's documentation for field names. Create a dedicated key with only the scopes that are needed.
 

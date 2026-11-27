@@ -41,7 +41,8 @@ class AutoLoggClient:
     * Retries HTTP 429 and honours the ``Retry-After`` header.
     * Adds an ``Idempotency-Key`` header to every POST. The same key is reused for
       the retries of one call, so a retry never creates a duplicate.
-    * The API is read-only apart from creating exports: trips and exports only.
+    * Trips and exports. With the scope ``trips:write`` a key may also assign trips
+      (type, partner, purpose, comment, driver); kilometres and times never change.
     """
 
     def __init__(
@@ -138,6 +139,37 @@ class AutoLoggClient:
 
     def trip(self, trip_id: str) -> JsonDict:
         return self.request("GET", f"/trips/{trip_id}")
+
+    def assign_trip(
+        self,
+        trip_id: str,
+        type: Optional[str] = None,
+        partner: Optional[str] = None,
+        purpose: Optional[str] = None,
+        comment: Optional[str] = None,
+        driver_user_id: Optional[int] = None,
+    ) -> JsonDict:
+        """Assign one trip (scope ``trips:write``) and return it as saved.
+
+        type business|private|commute. Only the given fields change; a business trip needs
+        partner and purpose. Errors: 409 ``trip_locked``, 422 ``partner_purpose_required`` or
+        ``driver_not_allowed``, 404 for a trip the key does not see.
+        """
+        body: JsonDict = {
+            k: v
+            for k, v in {
+                "type": type, "partner": partner, "purpose": purpose,
+                "comment": comment, "driver_user_id": driver_user_id,
+            }.items()
+            if v is not None
+        }
+        if not body:
+            raise ValueError("Nothing to assign: give at least one field.")
+        return self.request("PATCH", f"/trips/{trip_id}", json=body)
+
+    def drivers(self, vehicle_id: int) -> JsonDict:
+        """Drivers a trip of this vehicle may be assigned to (scope ``trips:write``)."""
+        return self.request("GET", f"/vehicles/{vehicle_id}/drivers")
 
     def create_export(self, format: str, from_: str, to: str, vehicle_ids: Optional[list] = None) -> JsonDict:
         """format csv|xlsx|pdf. The period is in whole calendar days (Europe/Vienna); ``to`` is exclusive,

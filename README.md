@@ -4,7 +4,7 @@ Deutsch zuerst, English below.
 
 ## Deutsch
 
-Beispiele für die **AutoLogg Kunden-API**: Fahrten abrufen und Exporte. Die API ist rein lesend (plus Exporte erzeugen); Fahrten zuordnen, Reservierungen und Fahrzeugverwaltung gibt es nur in der App. Gedacht für Home Assistant, Loxone, eigene Skripte und MCP (z. B. für Claude, ChatGPT).
+Beispiele für die **AutoLogg Kunden-API**: Fahrten abrufen, Fahrten zuordnen und Exporte. Zuordnen heißt Art, Partner, Zweck, Kommentar und Fahrer setzen – Kilometer und Zeiten bleiben unverändert, gesperrte Fahrten bleiben gesperrt. Reservierungen und Fahrzeugverwaltung gibt es nur in der App. Gedacht für Home Assistant, Loxone, eigene Skripte und MCP (z. B. für Claude, ChatGPT).
 
 - Basis-URL: `https://api.autologg.com/v2/public/v1`
 - Dokumentation (OpenAPI): `https://api.autologg.com/v2/public/v1/docs`
@@ -13,7 +13,7 @@ Beispiele für die **AutoLogg Kunden-API**: Fahrten abrufen und Exporte. Die API
 
 Der API-Zugang ist in **PRO** enthalten. In der App oder im Web: **Einstellungen → API-Zugang → Schlüssel erzeugen**. Name, Berechtigungen (Scopes), optional einzelne Fahrzeuge und erlaubte IP-Adressen wählen. Der Schlüssel (`al_live_…`) wird **nur einmal** angezeigt. Ein Schlüssel hat genau die Rechte seines Benutzers, bis zu 5 aktive Schlüssel, Gültigkeit 1 bis 24 Monate (Standard 12).
 
-Scopes: `trips:read`, `exports:write`, `mcp`. Optional lässt sich der Schlüssel auf einzelne Fahrzeuge beschränken (Filter für Fahrten und Exporte).
+Scopes: `trips:read`, `trips:write` (Fahrten zuordnen, Fahrerliste), `exports:write`, `mcp`. Beispiel zum Zuordnen nach Terminen: `python/examples/assign_from_appointments.py`. Optional lässt sich der Schlüssel auf einzelne Fahrzeuge beschränken (Filter für Fahrten und Exporte).
 
 ### Anmeldung
 
@@ -59,7 +59,7 @@ MIT, siehe `LICENSE`.
 
 ## English
 
-Examples for the **AutoLogg customer API**: retrieve trips and exports. The API is read-only (plus creating exports); assigning trips, reservations and vehicle management exist only in the app. Meant for Home Assistant, Loxone, your own scripts and MCP (e.g. for Claude, ChatGPT).
+Examples for the **AutoLogg customer API**: retrieve trips, assign trips and exports. Assigning means setting type, partner, purpose, comment and driver – kilometres and times never change, locked trips stay locked. Reservations and vehicle management exist only in the app. Meant for Home Assistant, Loxone, your own scripts and MCP (e.g. for Claude, ChatGPT).
 
 - Base URL: `https://api.autologg.com/v2/public/v1`
 - Documentation (OpenAPI): `https://api.autologg.com/v2/public/v1/docs`
@@ -68,7 +68,7 @@ Examples for the **AutoLogg customer API**: retrieve trips and exports. The API 
 
 API access is included in **PRO**. In the app or on the web: **Settings → API access → Create key**. Choose a name, permissions (scopes) and optionally single vehicles and allowed IP addresses. The key (`al_live_…`) is shown **only once**. A key has exactly the rights of its user; up to 5 active keys; valid for 1 to 24 months (default 12).
 
-Scopes: `trips:read`, `exports:write`, `mcp`. Optionally restrict the key to single vehicles (a filter for trips and exports).
+Scopes: `trips:read`, `trips:write` (assign trips, list drivers), `exports:write`, `mcp`. Example for assigning by appointments: `python/examples/assign_from_appointments.py`. Optionally restrict the key to single vehicles (a filter for trips and exports).
 
 ### Authentication
 

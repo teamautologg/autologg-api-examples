@@ -159,3 +159,34 @@ def test_download_export_retries_429(client, sleeps, tmp_path):
     responses.add(responses.GET, DOWNLOAD, body=b"x")
     client.download_export(123, *PERIOD, tmp_path / "a.csv")
     assert sleeps == [2.0]
+
+
+@responses.activate
+def test_assign_trip_sends_only_given_fields(client):
+    responses.add(responses.PATCH, f"{BASE}/trips/t1", json={"id": "t1", "type": {"id": 1, "name": "business"}})
+    trip = client.assign_trip("t1", type="business", partner="Muster GmbH", purpose="Wartung")
+    assert trip["id"] == "t1"
+    import json as _json
+    assert _json.loads(responses.calls[0].request.body) == {
+        "type": "business", "partner": "Muster GmbH", "purpose": "Wartung"}
+    assert "Idempotency-Key" not in responses.calls[0].request.headers
+
+
+def test_assign_trip_needs_a_field(client):
+    with pytest.raises(ValueError):
+        client.assign_trip("t1")
+
+
+@responses.activate
+def test_assign_trip_locked_raises(client):
+    responses.add(responses.PATCH, f"{BASE}/trips/t1", status=409,
+                  json={"error": {"code": "trip_locked", "message": "Fahrt ist gesperrt."}})
+    with pytest.raises(AutoLoggError) as raised:
+        client.assign_trip("t1", comment="x")
+    assert raised.value.status == 409 and raised.value.code == "trip_locked"
+
+
+@responses.activate
+def test_drivers_of_vehicle(client):
+    responses.add(responses.GET, f"{BASE}/vehicles/10/drivers", json={"data": [{"id": 1, "name": "Anna MUSTER"}]})
+    assert client.drivers(10)["data"][0]["name"] == "Anna MUSTER"
