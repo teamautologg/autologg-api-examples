@@ -2,6 +2,8 @@
 
 Small example client / Kleiner Beispiel-Client. `pip install -e ".[test]"`, then / dann `pytest`.
 
+Test client / Test-Client: `AUTOLOGG_API_KEY=al_live_… autologg-check` (read only / nur lesen; `--assign-trip <TRIP_ID>` also writes / schreibt auch; `--base-url` for another environment / für eine andere Umgebung).
+
 ```python
 from autologg_api import AutoLoggClient
 

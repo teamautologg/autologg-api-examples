@@ -4,10 +4,21 @@ Deutsch zuerst, English below.
 
 ## Deutsch
 
-Beispiele für die **AutoLogg Kunden-API**: Fahrten abrufen, Fahrten zuordnen und Exporte. Zuordnen heißt Art, Partner, Zweck, Kommentar und Fahrer setzen – Kilometer und Zeiten bleiben unverändert, gesperrte Fahrten bleiben gesperrt. Reservierungen und Fahrzeugverwaltung gibt es nur in der App. Gedacht für Home Assistant, Loxone, eigene Skripte und MCP (z. B. für Claude, ChatGPT).
+Beispiele für die **AutoLogg Kunden-API**: Fahrten abrufen, Fahrten zuordnen und Exporte. Zuordnen heißt Art, Partner, Zweck, Kommentar und Fahrer setzen – Kilometer und Zeiten bleiben unverändert, gesperrte Fahrten bleiben gesperrt. Reservierungen und Fahrzeugverwaltung gibt es nur in der App. Gedacht für andere Programme wie Buchhaltung oder CRM, eigene Skripte und MCP (z. B. für Claude, ChatGPT); Beispiele gibt es auch für Home Assistant, Loxone und Node-RED. Die API antwortet immer auf Englisch, die Dokumentation gibt es auf Deutsch (`/docs?lang=de`) und Englisch.
 
 - Basis-URL: `https://api.autologg.com/v2/public/v1`
-- Dokumentation (OpenAPI): `https://api.autologg.com/v2/public/v1/docs`
+- Dokumentation (OpenAPI): `https://api.autologg.com/v2/public/v1/docs?lang=de` (English: `…/docs`)
+
+### Test-Client: Schlüssel prüfen
+
+```bash
+cd python && pip install -e .
+export AUTOLOGG_API_KEY=al_live_…
+autologg-check                          # nur lesen
+autologg-check --assign-trip <FAHRT_ID>   # zusätzlich Zuordnen: Kommentar setzen und zurücksetzen
+```
+
+Prüft Schlüssel, Fahrten, Fahrerliste, MCP je nach Scopes und meldet PASS/FAIL/SKIP mit `request_id` (Exit-Code 1 bei Fehlern). Mit `--base-url` gegen eine andere Umgebung.
 
 ### Schlüssel erzeugen
 
@@ -21,13 +32,13 @@ Gleichwertig: `Authorization: Bearer <SCHLÜSSEL>`, `X-API-Key: <SCHLÜSSEL>` od
 
 ### Limits
 
-Je Schlüssel 2 Aufrufe/s (kurzzeitig bis 20); 10.000 Aufrufe/Tag (Enterprise 100.000) und 10 Exporte/h je Schlüssel und für alle Schlüssel eines Kontos zusammen. Jede Antwort enthält `X-RateLimit-Limit`, `X-RateLimit-Remaining` und `X-RateLimit-Reset` (Tageskontingent, Unix-Zeit, Reset um Mitternacht UTC). Bei HTTP 429 wartet man die Sekunden aus `Retry-After` ab (der Python-Client macht das automatisch). Fehlercodes bei 429: `RATE_LIMITED`, `DAILY_LIMIT_REACHED`, `EXPORT_LIMIT_REACHED`, `IP_BLOCKED`. Nach 20 Anmeldungen mit unbekanntem oder ungültig geformtem Schlüssel in 10 Minuten wird die IP-Adresse 15 Minuten gesperrt (bei Wiederholung 24 Stunden); ein gültiger Schlüssel funktioniert auch dann. Anfragen dürfen höchstens 100 kB groß sein.
+Für alle Schlüssel eines Kontos zusammen (API und MCP): **60 Aufrufe pro Stunde**, also im Schnitt einer pro Minute, davon höchstens 10 innerhalb einer Minute. Dazu 10 Exporte pro Stunde und 1 Zuordnung pro Sekunde. Fragen Sie daher nur so oft ab, wie Sie die Daten brauchen (z. B. einmal pro Stunde). Jede Antwort enthält `X-RateLimit-Limit`, `X-RateLimit-Remaining` und `X-RateLimit-Reset` (Stundenkontingent, Unix-Zeit der nächsten vollen Stunde). Bei HTTP 429 wartet man die Sekunden aus `Retry-After` ab (der Python-Client macht das automatisch). Fehlercodes bei 429: `RATE_LIMITED` (Minute), `HOURLY_LIMIT_REACHED`, `EXPORT_LIMIT_REACHED`, `WRITE_RATE_LIMITED`, `IP_BLOCKED`. Nach 20 Anmeldungen mit unbekanntem oder ungültig geformtem Schlüssel in 10 Minuten wird die IP-Adresse 15 Minuten gesperrt (bei Wiederholung 24 Stunden); ein gültiger Schlüssel funktioniert auch dann. Anfragen dürfen höchstens 100 kB groß sein.
 
 Hinweis: Die WAF antwortet bei zu vielen Aufrufen je IP-Adresse ebenfalls mit `429` und `Retry-After`. Auch Anfragen an unbekannte Pfade zählen mit.
 
 Fehler haben das Format `{"error": {"code", "message", "request_id"}}`; jede Antwort trägt `X-Request-Id`, bitte dem Support nennen. Häufige Codes: `VALIDATION_FAILED` (400), `UNAUTHORIZED` (401), `API_ACCESS_NOT_ENABLED`, `INSUFFICIENT_SCOPE`, `IP_NOT_ALLOWED`, `BLOCKED`, `FORBIDDEN` (403), `NOT_FOUND` (404), `IDEMPOTENCY_IN_PROGRESS` (409), `PAYLOAD_TOO_LARGE` (413), `UNPROCESSABLE`, `IDEMPOTENCY_KEY_REUSED` (422), `API_DISABLED`, `EXPORT_UNAVAILABLE`, `AUTH_UNAVAILABLE` (503).
 
-Fachregeln: Über die API werden Fahrten nur gelesen, nie angelegt, geändert oder gelöscht; eine Live-Position gibt es nicht. Zeitangaben sind ISO 8601 in UTC (`2026-11-26T08:00:00Z`), Felder in snake_case. Exporte (`POST /exports`): Zeitraum in ganzen Kalendertagen (Europe/Vienna), `to` ist exklusiv (`2026-11-01` bis `2026-12-01` = November), höchstens 366 Tage.
+Fachregeln: Über die API werden Fahrten gelesen und (mit `trips:write`) zugeordnet, nie angelegt oder gelöscht; Kilometer, Zeiten und Strecke ändern sich nie, eine Live-Position gibt es nicht. Zeitangaben sind ISO 8601 in UTC (`2026-11-26T08:00:00Z`), Felder in snake_case. Exporte (`POST /exports`): Zeitraum in ganzen Kalendertagen (Europe/Vienna), `to` ist exklusiv (`2026-11-01` bis `2026-12-01` = November), höchstens 366 Tage.
 
 **Direkter Download für ein Fahrzeug:** `GET /exports/download?vehicle_id=…&format=csv|xlsx|pdf&from=…&to=…` liefert das Fahrtenbuch genau eines Fahrzeugs sofort, höchstens 93 Tage. Eine CSV bis 4 MB kommt direkt, alles andere per `303` auf einen 15 Minuten gültigen Download-Link. Mit curl: `curl -L -o fahrten.csv -H "Authorization: Bearer $AUTOLOGG_API_KEY" "…"` – den Schlüssel als `Authorization: Bearer` übergeben, damit er nicht an den Link weitergegeben wird. Der Aufruf zählt gegen das Exportlimit. Beispiel: `python/examples/download_month_csv.py`.
 
@@ -59,10 +70,21 @@ MIT, siehe `LICENSE`.
 
 ## English
 
-Examples for the **AutoLogg customer API**: retrieve trips, assign trips and exports. Assigning means setting type, partner, purpose, comment and driver – kilometres and times never change, locked trips stay locked. Reservations and vehicle management exist only in the app. Meant for Home Assistant, Loxone, your own scripts and MCP (e.g. for Claude, ChatGPT).
+Examples for the **AutoLogg customer API**: retrieve trips, assign trips and exports. Assigning means setting type, partner, purpose, comment and driver – kilometres and times never change, locked trips stay locked. Reservations and vehicle management exist only in the app. Meant for other programs such as accounting or a CRM, your own scripts and MCP (e.g. for Claude, ChatGPT); there are also examples for Home Assistant, Loxone and Node-RED. The API always answers in English; the documentation is available in English (`/docs`) and German (`/docs?lang=de`).
 
 - Base URL: `https://api.autologg.com/v2/public/v1`
-- Documentation (OpenAPI): `https://api.autologg.com/v2/public/v1/docs`
+- Documentation (OpenAPI): `https://api.autologg.com/v2/public/v1/docs` (Deutsch: `…/docs?lang=de`)
+
+### Test client: check a key
+
+```bash
+cd python && pip install -e .
+export AUTOLOGG_API_KEY=al_live_…
+autologg-check                         # read only
+autologg-check --assign-trip <TRIP_ID>   # also assigning: sets and restores the comment
+```
+
+Checks the key, trips, the driver list and MCP depending on the scopes and reports PASS/FAIL/SKIP with the `request_id` (exit code 1 on failures). Use `--base-url` for another environment.
 
 ### Create a key
 
@@ -76,13 +98,13 @@ Equivalent: `Authorization: Bearer <KEY>`, `X-API-Key: <KEY>` or HTTP Basic auth
 
 ### Limits
 
-Per key 2 calls/s (briefly up to 20); 10,000 calls/day (Enterprise 100,000) and 10 exports/hour per key and for all keys of an account together. Every response carries `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` (daily quota, Unix time, reset at midnight UTC). On HTTP 429 wait for the seconds in `Retry-After` (the Python client does this automatically). 429 error codes: `RATE_LIMITED`, `DAILY_LIMIT_REACHED`, `EXPORT_LIMIT_REACHED`, `IP_BLOCKED`. After 20 logins with an unknown or malformed key within 10 minutes the IP address is blocked for 15 minutes (24 hours on repetition); a valid key still works. Requests may be at most 100 kB.
+For all keys of an account together (API and MCP): **60 calls per hour**, i.e. one per minute on average, at most 10 of them within one minute. Plus 10 exports per hour and 1 assignment per second. So only fetch as often as you need the data (e.g. once an hour). Every response carries `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` (hourly quota, Unix time of the next full hour). On HTTP 429 wait for the seconds in `Retry-After` (the Python client does this automatically). 429 error codes: `RATE_LIMITED` (minute), `HOURLY_LIMIT_REACHED`, `EXPORT_LIMIT_REACHED`, `WRITE_RATE_LIMITED`, `IP_BLOCKED`. After 20 logins with an unknown or malformed key within 10 minutes the IP address is blocked for 15 minutes (24 hours on repetition); a valid key still works. Requests may be at most 100 kB.
 
 Note: the WAF also answers with `429` and `Retry-After` when an IP address makes too many calls. Requests to unknown paths count as well.
 
 Errors look like `{"error": {"code", "message", "request_id"}}`; every response carries `X-Request-Id`, please quote it to support. Common codes: `VALIDATION_FAILED` (400), `UNAUTHORIZED` (401), `API_ACCESS_NOT_ENABLED`, `INSUFFICIENT_SCOPE`, `IP_NOT_ALLOWED`, `BLOCKED`, `FORBIDDEN` (403), `NOT_FOUND` (404), `IDEMPOTENCY_IN_PROGRESS` (409), `PAYLOAD_TOO_LARGE` (413), `UNPROCESSABLE`, `IDEMPOTENCY_KEY_REUSED` (422), `API_DISABLED`, `EXPORT_UNAVAILABLE`, `AUTH_UNAVAILABLE` (503).
 
-Rules: via the API trips are only read, never created, changed or deleted; there is no live position. Times are ISO 8601 in UTC (`2026-11-26T08:00:00Z`), fields are snake_case. Exports (`POST /exports`): the period is in whole calendar days (Europe/Vienna), `to` is exclusive (`2026-11-01` to `2026-12-01` = November), at most 366 days.
+Rules: via the API trips are read and (with `trips:write`) assigned, never created or deleted; kilometres, times and route never change, and there is no live position. Times are ISO 8601 in UTC (`2026-11-26T08:00:00Z`), fields are snake_case. Exports (`POST /exports`): the period is in whole calendar days (Europe/Vienna), `to` is exclusive (`2026-11-01` to `2026-12-01` = November), at most 366 days.
 
 **Direct download for one vehicle:** `GET /exports/download?vehicle_id=…&format=csv|xlsx|pdf&from=…&to=…` returns the logbook of exactly one vehicle immediately, at most 93 days. A CSV up to 4 MB comes back directly, everything else as a `303` redirect to a download link valid for 15 minutes. With curl: `curl -L -o fahrten.csv -H "Authorization: Bearer $AUTOLOGG_API_KEY" "…"` – pass the key as `Authorization: Bearer` so it is not forwarded to the link. The call counts against the export limit. Example: `python/examples/download_month_csv.py`.
 
