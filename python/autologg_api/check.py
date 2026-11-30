@@ -7,7 +7,7 @@
 
 Every check prints PASS / FAIL / SKIP; the exit code is 0 only if nothing failed. Checks that
 need a scope the key does not have are skipped. The calls stay well within the limits
-(60 calls per hour for all keys of an account, at most 10 per minute): the read-only run makes
+(100 calls per hour for all keys of an account, at most 10 per minute): the read-only run makes
 about 8 calls and waits between them.
 """
 

@@ -1,6 +1,6 @@
 # AutoLogg customer API for Home Assistant: sensor "open trips" and a monthly logbook (CSV).
 # Merge these blocks into your configuration.yaml. Put the key into secrets.yaml (see secrets.yaml.example).
-# Keep scan_interval generous: all keys of an account together may make 60 calls per hour.
+# Keep scan_interval generous: all keys of an account together may make 100 calls per hour.
 
 rest:
   # page_size=1 is enough: "total" is the number of all open trips.

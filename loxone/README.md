@@ -10,7 +10,7 @@ Mit einem **Virtuellen HTTP-Eingang** liest der Miniserver die Zahl der offenen 
 2. In Loxone Config einen **Virtuellen Eingang** anlegen, Eigenschaft **Adresse (URL)**:
    `https://key:<SCHLÜSSEL>@api.autologg.com/v2/public/v1/trips?open=true&page_size=1`
    (`<SCHLÜSSEL>` = `al_live_…`). Den Schlüssel nicht in Dateien ablegen, die weitergegeben werden.
-3. **Abfragezyklus** auf mindestens 300 Sekunden setzen (Limit: 60 Aufrufe pro Stunde für alle Schlüssel zusammen).
+3. **Abfragezyklus** auf mindestens 300 Sekunden setzen (Limit: 100 Aufrufe pro Stunde für alle Schlüssel zusammen).
 4. Darunter einen **Virtuellen HTTP-Eingang-Befehl** anlegen, **Befehlserkennung**: `"total":\v`
    (`\v` steht für den gelesenen Zahlenwert. Die Antwort ist JSON; je nach Formatierung muss die Zeichenfolge vor `\v` ggf. um ein Leerzeichen ergänzt werden: `"total": \v`.)
 5. Den Befehl mit Anzeige oder Logik verbinden, z. B. „Offene Fahrten > 0“ als Hinweis.
@@ -25,7 +25,7 @@ A **Virtual HTTP Input** lets the Miniserver read the number of open trips (trip
 2. In Loxone Config add a **Virtual Input** and set the **address (URL)**:
    `https://key:<KEY>@api.autologg.com/v2/public/v1/trips?open=true&page_size=1`
    (`<KEY>` = `al_live_…`). Do not store the key in files you share.
-3. Set the **polling cycle** to at least 300 seconds (limit: 60 calls per hour for all keys together).
+3. Set the **polling cycle** to at least 300 seconds (limit: 100 calls per hour for all keys together).
 4. Below it add one **Virtual HTTP Input command** with the **command recognition** string `"total":\v`
    (`\v` is the numeric value to read. The answer is JSON; depending on its formatting you may need a space before `\v`: `"total": \v`.)
 5. Connect the command to a display or logic, for example "open trips > 0" as a reminder.
